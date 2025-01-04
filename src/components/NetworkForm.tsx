@@ -1,7 +1,7 @@
 import networkFormSchema, {
   NetworkFormData,
 } from '@/validation/networkFormSchema'
-import { FC, useCallback, useState } from 'react'
+import { FC, useCallback } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
@@ -15,15 +15,8 @@ import {
 } from './ui/form'
 import { Input } from './ui/input'
 import { CircleMinus } from 'lucide-react'
-import { Subnet } from '@/validation/subnetSchema'
 import { Button } from './ui/button'
 import { FaPlus } from 'react-icons/fa'
-
-const validateUniqueNames = (subnets: Subnet[]) => {
-  const names = subnets.map((subnet) => subnet.name)
-  const uniqueNames = new Set(names)
-  return names.length === uniqueNames.size
-}
 
 type NetworkFormProps = Readonly<{
   numSubnets?: number
@@ -48,20 +41,10 @@ const NetworkForm: FC<NetworkFormProps> = ({ onSubmit, numSubnets = 2 }) => {
     reValidateMode: 'onChange',
   })
   const subnetsArray = useFieldArray({ control: form.control, name: 'subnets' })
-  const [error, setError] = useState<string | null>(null)
-
-  const onSubmitForm = useCallback((data: NetworkFormData) => {
-    const isValid = validateUniqueNames(data.subnets)
-    if (!isValid) {
-      setError('Subnet names must be unique')
-      return
-    }
-    if (error) {
-      setError(null)
-    }
-    onSubmit?.(data)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const onSubmitForm = useCallback(
+    (data: NetworkFormData) => onSubmit?.(data),
+    [onSubmit],
+  )
 
   return (
     <Form {...form}>
@@ -100,7 +83,6 @@ const NetworkForm: FC<NetworkFormProps> = ({ onSubmit, numSubnets = 2 }) => {
             )}
           />
         </div>
-        {error && <p className='text-red-500'>{error}</p>}
         <div className='flex gap-3'>
           <h3>Subnets</h3>
           <button

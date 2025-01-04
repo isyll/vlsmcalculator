@@ -18,11 +18,12 @@ export default class IPAddress {
   }
 
   static fromInteger(intValue: number): IPAddress {
+    const value = intValue >>> 0
     const bytes = [
-      (intValue >> 24) & 255,
-      (intValue >> 16) & 255,
-      (intValue >> 8) & 255,
-      intValue & 255,
+      (value >>> 24) & 255,
+      (value >>> 16) & 255,
+      (value >>> 8) & 255,
+      value & 255,
     ]
     return new IPAddress(bytes.join('.'))
   }

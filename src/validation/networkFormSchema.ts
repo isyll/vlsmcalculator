@@ -6,7 +6,23 @@ import cidrSchema from './cidrSchema'
 const networkFormSchema = z.object({
   address: ipAddressSchema,
   mask: cidrSchema,
-  subnets: z.array(subnetSchema),
+  subnets: z
+    .array(subnetSchema)
+    .min(1, { message: 'Add at least one subnet.' })
+    .superRefine((subnets, ctx) => {
+      const seen = new Map<string, number>()
+      subnets.forEach((subnet, index) => {
+        const key = subnet.name.trim().toLowerCase()
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Subnet names must be unique',
+            path: [index, 'name'],
+          })
+        }
+        seen.set(key, index)
+      })
+    }),
 })
 
 export default networkFormSchema

@@ -3,7 +3,7 @@ import NetworkForm from './components/NetworkForm'
 import SubnetSummary from './components/SubnetSummary'
 import { NetworkFormData } from './validation/networkFormSchema'
 import Network from './models/Network'
-import { divideNetworkWithVLSM } from './services/subnetting'
+import { planVLSM } from './services/subnetting'
 import IPAddress from './models/IPAddress'
 import CalculatedData from './types/CalculatedData'
 import DividingError, { ErrorType } from '@/exceptions/DividingError.ts'
@@ -46,14 +46,10 @@ function App() {
       const network = new Network(networkIP, data.mask)
 
       try {
-        const subnets: Network[] = divideNetworkWithVLSM(network, data.subnets)
-        const subnetData = subnets.map((subnet, index) => ({
-          network: subnet,
-          ...data.subnets[index],
-        }))
+        const plan = planVLSM(network, data.subnets)
 
         setState({
-          networks: subnetData,
+          networks: plan.allocations,
           errMsg: '',
           actionElement: null,
         })
@@ -68,15 +64,12 @@ function App() {
                   setState({
                     errMsg: '',
                     actionElement: null,
-                    // Here we need to ensure that divideNetworkWithVLSM() does
+                    // Here we need to ensure that planVLSM() does
                     // not trigger a new exception. In this case, the error will
                     // not be processed and will result in a UI error.
-                    networks: divideNetworkWithVLSM(network, data.subnets, {
+                    networks: planVLSM(network, data.subnets, {
                       canUseNextNetwork: true,
-                    }).map((subnet, index) => ({
-                      network: subnet,
-                      ...data.subnets[index],
-                    })),
+                    }).allocations,
                   })
                 }
               >

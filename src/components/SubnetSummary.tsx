@@ -40,22 +40,19 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({ networks }) => {
               const name = networkItem.name
               const size = networkItem.size
               const network = networkItem.network
-              const availableIPs = network.availableIPs
               const cidr = subnetMaskToCidr(network.subnetMask.toString())
 
               return (
                 <TableRow key={index}>
                   <TableCell>{name}</TableCell>
                   <TableCell>{size}</TableCell>
-                  <TableCell>{availableIPs.length}</TableCell>
-                  <TableCell>{availableIPs.length - size}</TableCell>
+                  <TableCell>{network.hostCount}</TableCell>
+                  <TableCell>{network.hostCount - size}</TableCell>
                   <TableCell>{network.networkAddress.toString()}</TableCell>
                   <TableCell>
                     {network.subnetMask.toString() + ` - /${cidr}`}
                   </TableCell>
-                  <TableCell>{`${availableIPs[0]} - ${
-                    availableIPs[availableIPs.length - 1]
-                  }`}</TableCell>
+                  <TableCell>{`${network.firstHost} - ${network.lastHost}`}</TableCell>
                   <TableCell>{network.broadcastAddress.toString()}</TableCell>
                 </TableRow>
               )
