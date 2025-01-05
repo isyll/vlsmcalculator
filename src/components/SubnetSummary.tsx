@@ -1,67 +1,119 @@
-import { FC } from 'react'
+import { FC, ReactNode } from 'react'
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from './ui/table'
-import CalculatedData from '@/types/CalculatedData'
-import { subnetMaskToCidr } from '@/utils/conversion.ts'
+import { VLSMPlan } from '@/services/subnetting'
+import { subnetColor } from '@/utils/colors'
+import { formatNumber } from '@/utils/format'
 
-type SubnetSummaryProps = {
-  networks: CalculatedData[]
-}
+type SubnetSummaryProps = Readonly<{
+  plan: VLSMPlan
+  active: number | null
+  onActiveChange: (index: number | null) => void
+  actions?: ReactNode
+}>
 
-const SubnetSummary: FC<SubnetSummaryProps> = ({ networks }) => {
-  const total = networks.length
+const SubnetSummary: FC<SubnetSummaryProps> = ({
+  plan,
+  active,
+  onActiveChange,
+  actions,
+}) => (
+  <section aria-labelledby='subnets-table-heading' className='card min-w-0'>
+    <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5'>
+      <h2 id='subnets-table-heading' className='eyebrow'>
+        Subnets{' '}
+        <span className='text-foreground'>{plan.allocations.length}</span>
+      </h2>
+      {actions}
+    </div>
+    <Table>
+      <TableHeader>
+        <TableRow className='hover:bg-transparent'>
+          <TableHead className='pl-4 sm:pl-5'>Subnet</TableHead>
+          <TableHead>Hosts</TableHead>
+          <TableHead>Network · mask</TableHead>
+          <TableHead>Usable range</TableHead>
+          <TableHead>Broadcast</TableHead>
+          <TableHead className='pr-4 sm:pr-5'>Wildcard</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {plan.allocations.map((item) => {
+          const { network } = item
+          const usage = item.size / network.hostCount
 
-  return (
-    total > 0 && (
-      <div>
-        <Table>
-          <TableCaption>List of subnets.</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Hosts needed</TableHead>
-              <TableHead>Hosts available</TableHead>
-              <TableHead>Unused hosts</TableHead>
-              <TableHead>Network address</TableHead>
-              <TableHead>Mask</TableHead>
-              <TableHead>Range</TableHead>
-              <TableHead>Broadcast</TableHead>
+          return (
+            <TableRow
+              key={item.index}
+              data-state={active === item.index ? 'selected' : undefined}
+              onMouseEnter={() => onActiveChange(item.index)}
+              onMouseLeave={() => onActiveChange(null)}
+            >
+              <TableCell className='pl-4 sm:pl-5'>
+                <span className='flex items-center gap-2.5 font-medium'>
+                  <span
+                    aria-hidden='true'
+                    className='size-2.5 shrink-0 rounded-full'
+                    style={{ backgroundColor: subnetColor(item.index) }}
+                  />
+                  {item.name}
+                </span>
+              </TableCell>
+              <TableCell>
+                <div
+                  className='flex items-center gap-2.5'
+                  title={`${formatNumber(network.hostCount - item.size)} unused`}
+                >
+                  <span className='font-mono'>
+                    {formatNumber(item.size)}
+                    <span className='text-muted-foreground'>
+                      {' '}
+                      / {formatNumber(network.hostCount)}
+                    </span>
+                  </span>
+                  <span className='h-1 w-12 overflow-hidden rounded-full bg-muted'>
+                    <span
+                      className='block h-full rounded-full'
+                      style={{
+                        width: `${usage * 100}%`,
+                        backgroundColor: subnetColor(item.index),
+                      }}
+                    />
+                  </span>
+                </div>
+              </TableCell>
+              <TableCell className='font-mono'>
+                <span className='block'>
+                  {network.networkAddress.toString()}
+                  <span className='text-accent'>/{network.mask}</span>
+                </span>
+                <span className='block text-xs text-muted-foreground'>
+                  {network.subnetMask.toString()}
+                </span>
+              </TableCell>
+              <TableCell className='font-mono'>
+                {network.firstHost.toString()}
+                <span className='px-1.5 text-muted-foreground'>–</span>
+                {network.lastHost.toString()}
+              </TableCell>
+              <TableCell className='font-mono'>
+                {network.broadcastAddress.toString()}
+              </TableCell>
+              <TableCell className='pr-4 font-mono text-muted-foreground sm:pr-5'>
+                {network.wildcardMask.toString()}
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {networks.map((networkItem, index) => {
-              const name = networkItem.name
-              const size = networkItem.size
-              const network = networkItem.network
-              const cidr = subnetMaskToCidr(network.subnetMask.toString())
-
-              return (
-                <TableRow key={index}>
-                  <TableCell>{name}</TableCell>
-                  <TableCell>{size}</TableCell>
-                  <TableCell>{network.hostCount}</TableCell>
-                  <TableCell>{network.hostCount - size}</TableCell>
-                  <TableCell>{network.networkAddress.toString()}</TableCell>
-                  <TableCell>
-                    {network.subnetMask.toString() + ` - /${cidr}`}
-                  </TableCell>
-                  <TableCell>{`${network.firstHost} - ${network.lastHost}`}</TableCell>
-                  <TableCell>{network.broadcastAddress.toString()}</TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
-    )
-  )
-}
+          )
+        })}
+      </TableBody>
+    </Table>
+  </section>
+)
 
 export default SubnetSummary

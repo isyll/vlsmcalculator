@@ -79,7 +79,7 @@ export function planVLSM(
     if (hosts > network.hostCount) {
       throw new DividingError(
         ErrorType.NotEnoughIPs,
-        `Not enough IP addresses: ${hosts} hosts requested, ${network.toString()} only has ${network.hostCount} usable addresses.`,
+        `${hosts} hosts requested, but ${network.toString()} only has ${network.hostCount} usable addresses.`,
         required,
       )
     }
@@ -87,7 +87,7 @@ export function planVLSM(
     if (required > network.size) {
       throw new DividingError(
         ErrorType.SubnetSizeIsTooLarge,
-        `Subnets size is too large: once rounded to valid blocks they need ${required} addresses, ${network.toString()} has ${network.size}.`,
+        `Rounded up to valid block sizes, these subnets need ${required} addresses; ${network.toString()} has ${network.size}.`,
         required,
       )
     }

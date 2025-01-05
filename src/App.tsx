@@ -1,13 +1,41 @@
-import { memo, useCallback, useEffect, useState } from 'react'
-import NetworkForm from './components/NetworkForm'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import NetworkForm, { NetworkFormHandle } from './components/NetworkForm'
 import SubnetSummary from './components/SubnetSummary'
+import Header from './components/Header'
+import PlanOverview from './components/PlanOverview'
+import AddressMap from './components/AddressMap'
+import FreeBlocks from './components/FreeBlocks'
+import PlanError from './components/PlanError'
 import { NetworkFormData } from './validation/networkFormSchema'
 import Network from './models/Network'
-import { planVLSM } from './services/subnetting'
 import IPAddress from './models/IPAddress'
-import CalculatedData from './types/CalculatedData'
-import DividingError, { ErrorType } from '@/exceptions/DividingError.ts'
+import { planVLSM } from './services/subnetting'
+import DividingError from '@/exceptions/DividingError.ts'
 import { Button } from '@/components/ui/button.tsx'
+import { cn } from '@/utils/cn'
+
+const defaultValues: NetworkFormData = {
+  address: '192.168.1.0',
+  mask: 24,
+  subnets: [
+    { name: 'LAN_A', size: 50 },
+    { name: 'LAN_B', size: 20 },
+    { name: 'LAN_C', size: 10 },
+  ],
+}
+
+const example: NetworkFormData = {
+  address: '172.16.0.0',
+  mask: 22,
+  subnets: [
+    { name: 'Staff', size: 250 },
+    { name: 'Students', size: 120 },
+    { name: 'Guest_WiFi', size: 60 },
+    { name: 'Servers', size: 28 },
+    { name: 'Management', size: 12 },
+    { name: 'WAN_Link', size: 2 },
+  ],
+}
 
 function App() {
   // Disable scrolling on `<input type=number>`
@@ -30,103 +58,134 @@ function App() {
     }
   }, [])
 
-  const [state, setState] = useState<{
-    networks: CalculatedData[]
-    errMsg: string
-    actionElement: JSX.Element | null
-  }>({
-    networks: [],
-    errMsg: '',
-    actionElement: null,
-  })
+  const formRef = useRef<NetworkFormHandle>(null)
+  const [data, setData] = useState<NetworkFormData>(defaultValues)
+  const [stale, setStale] = useState(false)
+  const [allowOverflow, setAllowOverflow] = useState(false)
+  const [active, setActive] = useState<number | null>(null)
 
-  const onSubmit = useCallback(
-    (data: NetworkFormData) => {
-      const networkIP = new IPAddress(data.address)
-      const network = new Network(networkIP, data.mask)
+  const onChange = useCallback((next: NetworkFormData | null) => {
+    if (next) {
+      setData(next)
+      setStale(false)
+    } else {
+      setStale(true)
+    }
+  }, [])
 
-      try {
-        const plan = planVLSM(network, data.subnets)
-
-        setState({
-          networks: plan.allocations,
-          errMsg: '',
-          actionElement: null,
-        })
-      } catch (e) {
-        if (e instanceof DividingError) {
-          let element: typeof state.actionElement = null
-
-          if (e.type === ErrorType.SubnetSizeIsTooLarge) {
-            element = (
-              <Button
-                onClick={() =>
-                  setState({
-                    errMsg: '',
-                    actionElement: null,
-                    // Here we need to ensure that planVLSM() does
-                    // not trigger a new exception. In this case, the error will
-                    // not be processed and will result in a UI error.
-                    networks: planVLSM(network, data.subnets, {
-                      canUseNextNetwork: true,
-                    }).allocations,
-                  })
-                }
-              >
-                Authorize usage of next network
-              </Button>
-            )
-          }
-
-          setState({
-            networks: [],
-            errMsg: e.message,
-            actionElement: element,
-          })
-        }
+  const result = useMemo(() => {
+    const network = new Network(new IPAddress(data.address), data.mask)
+    try {
+      return {
+        network,
+        plan: planVLSM(network, data.subnets, {
+          canUseNextNetwork: allowOverflow,
+        }),
       }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
+    } catch (e) {
+      if (e instanceof DividingError) {
+        return { network, error: e }
+      }
+      throw e
+    }
+  }, [data, allowOverflow])
 
   return (
-    <main className='flex flex-col items-center h-full w-full'>
-      <NetworkForm onSubmit={onSubmit} />
-      <MemoizedSubnetSummary networks={state.networks} />
-      <div className='flex gap-2'>
-        {state.errMsg && <h3>{state.errMsg}</h3>}
-        {state.actionElement && state.actionElement}
-      </div>
-    </main>
+    <div className='flex min-h-screen flex-col'>
+      <Header />
+
+      <main className='mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)] lg:px-8 lg:py-8'>
+        <aside className='lg:sticky lg:top-20 print:hidden'>
+          <NetworkForm
+            ref={formRef}
+            defaultValues={defaultValues}
+            example={example}
+            onChange={onChange}
+          />
+          <p className='mt-3 px-1 text-xs text-muted-foreground'>
+            Subnets are allocated from the largest to the smallest, each on its
+            own block boundary. Results update as you type.
+          </p>
+        </aside>
+
+        <section
+          aria-label='Results'
+          aria-live='polite'
+          className={cn(
+            'flex min-w-0 flex-col gap-4 transition-opacity duration-200',
+            stale && 'opacity-50',
+          )}
+        >
+          {result.error && (
+            <PlanError
+              error={result.error}
+              network={result.network}
+              onAllowOverflow={() => setAllowOverflow(true)}
+              onUseNetwork={(address, mask) =>
+                formRef.current?.setNetwork(address, mask)
+              }
+            />
+          )}
+
+          {result.plan && (
+            <>
+              {result.plan.overflow && (
+                <div className='card flex flex-wrap items-center justify-between gap-3 border-warn/40 px-4 py-3 text-sm'>
+                  <p>
+                    <span className='font-medium text-warn'>Overflow on.</span>{' '}
+                    Some subnets extend past{' '}
+                    <span className='font-mono'>
+                      {result.plan.network.broadcastAddress.toString()}
+                    </span>{' '}
+                    into the next network.
+                  </p>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => setAllowOverflow(false)}
+                  >
+                    Turn off
+                  </Button>
+                </div>
+              )}
+              <PlanOverview plan={result.plan} />
+              <AddressMap
+                plan={result.plan}
+                active={active}
+                onActiveChange={setActive}
+              />
+              <SubnetSummary
+                plan={result.plan}
+                active={active}
+                onActiveChange={setActive}
+              />
+              {result.plan.free.length > 0 && (
+                <FreeBlocks blocks={result.plan.free} />
+              )}
+            </>
+          )}
+        </section>
+      </main>
+
+      <footer className='border-t border-border print:hidden'>
+        <div className='mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8'>
+          <p>Calculations run locally in your browser.</p>
+          <p>
+            Made by{' '}
+            <a
+              href='https://github.com/isyll'
+              target='_blank'
+              rel='noreferrer'
+              className='text-foreground underline-offset-4 hover:underline'
+            >
+              Ibrahima Sylla
+            </a>
+          </p>
+        </div>
+      </footer>
+    </div>
   )
 }
-
-type MemoizedSubnetSummaryProps = Readonly<{
-  networks: CalculatedData[]
-}>
-
-const MemoizedSubnetSummary = memo(
-  ({ networks }: MemoizedSubnetSummaryProps) => (
-    <SubnetSummary networks={networks} />
-  ),
-  (prevProps, nextProps) => {
-    if (prevProps.networks.length !== nextProps.networks.length) {
-      return false
-    }
-
-    for (let i = 0; i < prevProps.networks.length; i++) {
-      if (
-        !prevProps.networks[i].network.equals(nextProps.networks[i].network) ||
-        prevProps.networks[i].name !== nextProps.networks[i].name ||
-        prevProps.networks[i].size !== nextProps.networks[i].size
-      ) {
-        return false
-      }
-    }
-
-    return true
-  },
-)
 
 export default App

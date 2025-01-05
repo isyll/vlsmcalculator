@@ -2,20 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-#root {
-  width: 100%;
-  height: 100vh;
-}
-
 @layer base {
   :root {
     --radius: 0.5rem;
+    --background: 245 246 244;
+    --surface: 255 255 255;
+    --muted: 236 239 237;
+    --muted-foreground: 86 98 107;
+    --foreground: 15 27 45;
+    --border: 217 223 226;
+    --accent: 14 124 134;
+    --accent-foreground: 255 255 255;
+    --warn: 196 98 37;
+    --danger: 200 55 55;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 11 18 32;
+    --surface: 17 26 43;
+    --muted: 24 35 55;
+    --muted-foreground: 148 163 176;
+    --foreground: 230 235 239;
+    --border: 33 46 66;
+    --accent: 59 179 188;
+    --accent-foreground: 11 18 32;
+    --warn: 240 138 75;
+    --danger: 239 104 104;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-border bg-surface shadow-sm;
+  }
+
+  .dark .card input {
+    @apply bg-background;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted-foreground;
+  }
+
+  .free-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(var(--muted-foreground) / 0.16) 0 4px,
+      transparent 4px 8px
+    );
   }
 }
 
@@ -28,4 +79,13 @@ input[type='number']::-webkit-inner-spin-button {
 input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
