@@ -1,50 +1,53 @@
-# React + TypeScript + Vite
+# VLSM Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Plan IPv4 subnets with Variable Length Subnet Masking. Enter a network and the
+number of hosts each subnet needs; the calculator allocates the blocks from the
+largest to the smallest and shows the result as you type.
 
-Currently, two official plugins are available:
+**Live:** <https://isyll.github.io/vlsmcalculator/>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- Live results, no submit button
+- Network, mask, usable range, broadcast and wildcard for every subnet
+- Address map showing where each subnet sits in the parent network
+- Usage stats: hosts requested, space allocated, efficiency, next free address
+- Unallocated space listed as CIDR blocks, ready for future subnets
+- Clear errors when the network is too small, with a one-click larger network
+- Optional overflow into the next network
+- Paste a list of subnets (`Sales 120`, one per line) instead of typing them
+- Copy the table for a spreadsheet, download it as CSV, or print it
+- Shareable links: the current plan is kept in the URL
+- Light and dark themes
+- Paste `10.0.0.0/16` in the address field to fill the prefix too
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+Everything runs in the browser. Nothing is sent anywhere.
 
-- Configure the top-level `parserOptions` property like this:
+## How it works
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+Each subnet needs its hosts plus two addresses (network and broadcast), rounded
+up to the next power of two. Subnets are sorted by size and placed one after the
+other, each aligned on its own block boundary, which keeps the plan valid and
+leaves the remaining space in large contiguous blocks.
+
+For example, `192.168.1.0/24` with 50, 20 and 10 hosts gives:
+
+| Subnet | Hosts | Network           | Usable range                 |
+| ------ | ----- | ----------------- | ---------------------------- |
+| LAN_A  | 50    | `192.168.1.0/26`  | 192.168.1.1 – 192.168.1.62   |
+| LAN_B  | 20    | `192.168.1.64/27` | 192.168.1.65 – 192.168.1.94  |
+| LAN_C  | 10    | `192.168.1.96/28` | 192.168.1.97 – 192.168.1.110 |
+
+## Development
+
+Requires Node.js and pnpm.
+
+```bash
+pnpm install
+pnpm dev       # start the dev server
+pnpm build     # type-check and build to dist/
+pnpm lint
+pnpm deploy    # build and publish dist/ to GitHub Pages
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+Built with React, TypeScript, Vite, Tailwind CSS, React Hook Form and Zod.
