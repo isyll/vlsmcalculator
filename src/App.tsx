@@ -6,10 +6,13 @@ import PlanOverview from './components/PlanOverview'
 import AddressMap from './components/AddressMap'
 import FreeBlocks from './components/FreeBlocks'
 import PlanError from './components/PlanError'
+import PlanActions from './components/PlanActions'
+import ThemeToggle from './components/ThemeToggle'
 import { NetworkFormData } from './validation/networkFormSchema'
 import Network from './models/Network'
 import IPAddress from './models/IPAddress'
 import { planVLSM } from './services/subnetting'
+import { decodeState, encodeState } from './services/shareLink'
 import DividingError from '@/exceptions/DividingError.ts'
 import { Button } from '@/components/ui/button.tsx'
 import { cn } from '@/utils/cn'
@@ -37,6 +40,8 @@ const example: NetworkFormData = {
   ],
 }
 
+const initialValues = decodeState(window.location.search) ?? defaultValues
+
 function App() {
   // Disable scrolling on `<input type=number>`
   useEffect(() => {
@@ -59,7 +64,7 @@ function App() {
   }, [])
 
   const formRef = useRef<NetworkFormHandle>(null)
-  const [data, setData] = useState<NetworkFormData>(defaultValues)
+  const [data, setData] = useState<NetworkFormData>(initialValues)
   const [stale, setStale] = useState(false)
   const [allowOverflow, setAllowOverflow] = useState(false)
   const [active, setActive] = useState<number | null>(null)
@@ -72,6 +77,16 @@ function App() {
       setStale(true)
     }
   }, [])
+
+  // Keep the address bar in sync so the current plan can be shared.
+  useEffect(() => {
+    if (data === defaultValues) return
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + encodeState(data),
+    )
+  }, [data])
 
   const result = useMemo(() => {
     const network = new Network(new IPAddress(data.address), data.mask)
@@ -92,13 +107,16 @@ function App() {
 
   return (
     <div className='flex min-h-screen flex-col'>
-      <Header />
+      <Header>
+        <ThemeToggle />
+      </Header>
 
       <main className='mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)] lg:px-8 lg:py-8'>
         <aside className='lg:sticky lg:top-20 print:hidden'>
           <NetworkForm
             ref={formRef}
-            defaultValues={defaultValues}
+            defaultValues={initialValues}
+            resetValues={defaultValues}
             example={example}
             onChange={onChange}
           />
@@ -159,6 +177,7 @@ function App() {
                 plan={result.plan}
                 active={active}
                 onActiveChange={setActive}
+                actions={<PlanActions plan={result.plan} />}
               />
               {result.plan.free.length > 0 && (
                 <FreeBlocks blocks={result.plan.free} />

@@ -1,10 +1,16 @@
 import networkFormSchema, {
   NetworkFormData,
 } from '@/validation/networkFormSchema'
-import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ClipboardList, Plus, RotateCcw, Trash2 } from 'lucide-react'
 
 import {
   Form,
@@ -20,6 +26,7 @@ import IPAddress from '@/models/IPAddress'
 import Network from '@/models/Network'
 import { subnetColor } from '@/utils/colors'
 import { defaultSubnetName, formatNumber } from '@/utils/format'
+import { parseSubnetList } from '@/utils/parseSubnetList'
 
 export type NetworkFormHandle = {
   setNetwork: (address: string, mask: number) => void
@@ -27,13 +34,23 @@ export type NetworkFormHandle = {
 
 type NetworkFormProps = Readonly<{
   defaultValues: NetworkFormData
+  resetValues?: NetworkFormData
   example: NetworkFormData
   maxSubnets?: number
   onChange: (data: NetworkFormData | null) => void
 }>
 
 const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
-  ({ defaultValues, example, onChange, maxSubnets = 64 }, ref) => {
+  (
+    {
+      defaultValues,
+      resetValues = defaultValues,
+      example,
+      onChange,
+      maxSubnets = 64,
+    },
+    ref,
+  ) => {
     const form = useForm<NetworkFormData>({
       resolver: zodResolver(networkFormSchema),
       defaultValues,
@@ -43,6 +60,9 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
       control: form.control,
       name: 'subnets',
     })
+    const [pasting, setPasting] = useState(false)
+    const [pasted, setPasted] = useState('')
+    const preview = useMemo(() => parseSubnetList(pasted), [pasted])
     const values = useWatch({ control: form.control })
     const serialized = JSON.stringify(values)
 
@@ -80,6 +100,13 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
       let index = subnetsArray.fields.length
       while (names.has(defaultSubnetName(index))) index++
       subnetsArray.append({ name: defaultSubnetName(index), size: 10 })
+    }
+
+    const applyPasted = () => {
+      if (preview.subnets.length === 0) return
+      subnetsArray.replace(preview.subnets.slice(0, maxSubnets))
+      setPasted('')
+      setPasting(false)
     }
 
     return (
@@ -257,7 +284,61 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
               ))}
             </ul>
 
+            {pasting && (
+              <div className='mt-4 animate-fade-up rounded-md border border-border bg-background p-3'>
+                <label
+                  htmlFor='paste-list'
+                  className='text-xs font-medium text-muted-foreground'
+                >
+                  One subnet per line: name and hosts
+                </label>
+                <textarea
+                  id='paste-list'
+                  rows={5}
+                  value={pasted}
+                  onChange={(event) => setPasted(event.target.value)}
+                  placeholder={'Sales 120\nHR, 30\nWAN_Link 2'}
+                  spellCheck={false}
+                  className='mt-2 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+                />
+                <p className='mt-1.5 text-xs text-muted-foreground'>
+                  {preview.subnets.length} subnet
+                  {preview.subnets.length === 1 ? '' : 's'} found
+                  {preview.invalid > 0 &&
+                    `, ${preview.invalid} line${preview.invalid === 1 ? '' : 's'} ignored`}
+                </p>
+                <div className='mt-3 flex items-center justify-end gap-2'>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='sm'
+                    onClick={() => setPasting(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type='button'
+                    size='sm'
+                    disabled={preview.subnets.length === 0}
+                    onClick={applyPasted}
+                  >
+                    Replace subnets
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <div className='mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4'>
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                aria-expanded={pasting}
+                onClick={() => setPasting((open) => !open)}
+              >
+                <ClipboardList />
+                Paste list
+              </Button>
               <Button
                 type='button'
                 variant='ghost'
@@ -271,7 +352,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 variant='ghost'
                 size='sm'
                 className='ml-auto'
-                onClick={() => form.reset(defaultValues)}
+                onClick={() => form.reset(resetValues)}
               >
                 <RotateCcw />
                 Reset

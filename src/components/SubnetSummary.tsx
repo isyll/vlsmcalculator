@@ -39,8 +39,7 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
           <TableHead>Hosts</TableHead>
           <TableHead>Network · mask</TableHead>
           <TableHead>Usable range</TableHead>
-          <TableHead>Broadcast</TableHead>
-          <TableHead className='pr-4 sm:pr-5'>Wildcard</TableHead>
+          <TableHead className='pr-4 sm:pr-5'>Broadcast · wildcard</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -102,11 +101,13 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
                 <span className='px-1.5 text-muted-foreground'>–</span>
                 {network.lastHost.toString()}
               </TableCell>
-              <TableCell className='font-mono'>
-                {network.broadcastAddress.toString()}
-              </TableCell>
-              <TableCell className='pr-4 font-mono text-muted-foreground sm:pr-5'>
-                {network.wildcardMask.toString()}
+              <TableCell className='pr-4 font-mono sm:pr-5'>
+                <span className='block'>
+                  {network.broadcastAddress.toString()}
+                </span>
+                <span className='block text-xs text-muted-foreground'>
+                  {network.wildcardMask.toString()}
+                </span>
               </TableCell>
             </TableRow>
           )

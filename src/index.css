@@ -89,3 +89,38 @@ input[type='number'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  :root,
+  .dark {
+    --background: 255 255 255;
+    --surface: 255 255 255;
+    --muted: 236 239 237;
+    --muted-foreground: 86 98 107;
+    --foreground: 15 27 45;
+    --border: 217 223 226;
+    --accent: 14 124 134;
+    color-scheme: light;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main {
+    display: block !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+}
