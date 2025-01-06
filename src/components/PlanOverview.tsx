@@ -12,7 +12,7 @@ type StatProps = Readonly<{
 const Stat: FC<StatProps> = ({ label, value, detail, ratio }) => (
   <div className='card flex min-w-0 flex-col p-3.5 sm:p-4'>
     <p className='eyebrow'>{label}</p>
-    <p className='mt-2 truncate font-mono text-base font-semibold tracking-tight sm:text-lg'>
+    <p className='mt-2 break-words font-mono text-base font-semibold tracking-tight sm:text-lg'>
       {value}
     </p>
     {ratio !== undefined && (
