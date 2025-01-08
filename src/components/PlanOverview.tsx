@@ -6,23 +6,14 @@ type StatProps = Readonly<{
   label: string
   value: ReactNode
   detail?: ReactNode
-  ratio?: number
 }>
 
-const Stat: FC<StatProps> = ({ label, value, detail, ratio }) => (
+const Stat: FC<StatProps> = ({ label, value, detail }) => (
   <div className='card flex min-w-0 flex-col p-3.5 sm:p-4'>
-    <p className='eyebrow'>{label}</p>
-    <p className='mt-2 break-words font-mono text-base font-semibold tracking-tight sm:text-lg'>
+    <p className='text-sm text-muted-foreground'>{label}</p>
+    <p className='mt-1 break-words text-lg font-semibold tabular-nums'>
       {value}
     </p>
-    {ratio !== undefined && (
-      <div className='mt-2 h-1.5 overflow-hidden rounded-full bg-muted'>
-        <div
-          className='h-full rounded-full bg-accent transition-[width] duration-500'
-          style={{ width: `${Math.min(ratio, 1) * 100}%` }}
-        />
-      </div>
-    )}
     {detail && <p className='mt-1.5 text-xs text-muted-foreground'>{detail}</p>}
   </div>
 )
@@ -53,7 +44,6 @@ const PlanOverview: FC<PlanOverviewProps> = ({ plan }) => {
       <Stat
         label='Space allocated'
         value={`${formatNumber(allocated)} / ${formatNumber(network.size)}`}
-        ratio={allocated / network.size}
         detail={`${formatPercent(allocated / network.size)} of the network`}
       />
       <Stat

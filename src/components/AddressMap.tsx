@@ -49,10 +49,10 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
   return (
     <section aria-labelledby='map-heading' className='card p-4 sm:p-5'>
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
-        <h2 id='map-heading' className='eyebrow'>
+        <h2 id='map-heading' className='text-sm font-semibold'>
           Address map
         </h2>
-        <p className='font-mono text-xs text-muted-foreground'>
+        <p className='tabular-nums text-xs text-muted-foreground'>
           {formatNumber(span)} addresses
         </p>
       </div>
@@ -83,7 +83,7 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
                 onFocus={() => onActiveChange(segment.index)}
                 onBlur={() => onActiveChange(null)}
                 className={cn(
-                  'relative h-full min-w-[3px] overflow-hidden border-r border-surface/80 text-left transition-opacity duration-200 last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground',
+                  'relative h-full min-w-[3px] overflow-hidden border-r border-surface/80 text-left last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground',
                   dimmed && 'opacity-30',
                 )}
                 style={{ width, backgroundColor: subnetColor(segment.index) }}
@@ -110,7 +110,7 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
         )}
       </div>
 
-      <div className='mt-2 flex justify-between gap-4 font-mono text-[0.7rem] text-muted-foreground'>
+      <div className='mt-2 flex justify-between gap-4 tabular-nums text-[0.7rem] text-muted-foreground'>
         <span>{plan.network.networkAddress.toString()}</span>
         {plan.overflow && (
           <span className='text-warn'>end of {plan.network.toString()}</span>
@@ -128,7 +128,7 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
               onFocus={() => onActiveChange(item.index)}
               onBlur={() => onActiveChange(null)}
               className={cn(
-                'inline-flex items-center gap-2 rounded-md border border-border px-2 py-1 text-xs transition-colors hover:bg-muted',
+                'inline-flex items-center gap-2 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted',
                 active === item.index && 'bg-muted',
               )}
             >
@@ -138,7 +138,7 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
                 style={{ backgroundColor: subnetColor(item.index) }}
               />
               <span className='font-medium'>{item.name}</span>
-              <span className='font-mono text-muted-foreground'>
+              <span className='tabular-nums text-muted-foreground'>
                 /{item.network.mask}
               </span>
             </button>

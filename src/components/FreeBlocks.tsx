@@ -9,7 +9,7 @@ const FreeBlocks: FC<FreeBlocksProps> = ({ blocks }) => {
 
   return (
     <section aria-labelledby='free-heading' className='card p-4 sm:p-5'>
-      <h2 id='free-heading' className='eyebrow'>
+      <h2 id='free-heading' className='text-sm font-semibold'>
         Unallocated blocks
       </h2>
       <p className='mt-1.5 text-sm text-muted-foreground'>
@@ -19,7 +19,7 @@ const FreeBlocks: FC<FreeBlocksProps> = ({ blocks }) => {
         {blocks.map((block) => (
           <li
             key={block.toString()}
-            className='rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs'
+            className='rounded-md border border-border bg-background px-2.5 py-1.5 tabular-nums text-xs'
           >
             {block.toString()}
             <span className='text-muted-foreground'>

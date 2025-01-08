@@ -34,7 +34,7 @@ const PlanError: FC<PlanErrorProps> = ({
       : undefined
 
   return (
-    <div role='alert' className='card animate-fade-up border-warn/40 p-5'>
+    <div role='alert' className='card border-warn/40 p-5'>
       <div className='flex gap-3'>
         <TriangleAlert className='mt-0.5 size-5 shrink-0 text-warn' />
         <div className='min-w-0'>

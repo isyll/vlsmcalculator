@@ -5,15 +5,14 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/utils/cn.ts'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default:
-          'bg-accent text-accent-foreground shadow-sm hover:bg-accent/90',
-        destructive: 'bg-danger text-white shadow-sm hover:bg-danger/90',
+        default: 'bg-accent text-accent-foreground hover:bg-accent/90',
+        destructive: 'bg-danger text-white hover:bg-danger/90',
         outline:
-          'border border-border bg-surface text-foreground shadow-sm hover:border-accent/60 hover:text-accent',
+          'border border-border bg-surface text-foreground hover:border-accent/60 hover:text-accent',
         secondary: 'bg-muted text-foreground hover:bg-muted/70',
         ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
         link: 'text-accent underline-offset-4 hover:underline',

@@ -120,7 +120,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
             aria-labelledby='network-heading'
             className='border-b border-border p-4 sm:p-5'
           >
-            <h2 id='network-heading' className='eyebrow mb-3'>
+            <h2 id='network-heading' className='mb-3 text-sm font-semibold'>
               Network
             </h2>
             <div className='flex items-start gap-2'>
@@ -137,7 +137,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                         inputMode='decimal'
                         autoComplete='off'
                         spellCheck={false}
-                        className='font-mono'
+                        className='tabular-nums'
                         onChange={(event) => {
                           const [address, mask] = event.target.value.split('/')
                           field.onChange(address.trim())
@@ -155,7 +155,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
               />
               <span
                 aria-hidden='true'
-                className='mt-8 font-mono text-lg text-muted-foreground'
+                className='mt-8 tabular-nums text-lg text-muted-foreground'
               >
                 /
               </span>
@@ -172,7 +172,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                         inputMode='numeric'
                         min={0}
                         max={32}
-                        className='font-mono'
+                        className='tabular-nums'
                       />
                     </FormControl>
                     <FormMessage />
@@ -181,7 +181,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
               />
             </div>
             {parent && (
-              <div className='mt-3 space-y-1 font-mono text-xs text-muted-foreground'>
+              <div className='mt-3 space-y-1 tabular-nums text-xs text-muted-foreground'>
                 <p>
                   {parent.subnetMask.toString()} ·{' '}
                   {formatNumber(parent.hostCount)} usable hosts
@@ -197,7 +197,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
 
           <section aria-labelledby='subnets-heading' className='p-4 sm:p-5'>
             <div className='mb-3 flex items-center justify-between'>
-              <h2 id='subnets-heading' className='eyebrow'>
+              <h2 id='subnets-heading' className='text-sm font-semibold'>
                 Subnets{' '}
                 <span className='text-foreground'>
                   {subnetsArray.fields.length}
@@ -226,7 +226,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
               {subnetsArray.fields.map((field, index) => (
                 <li
                   key={field.id}
-                  className='grid animate-fade-up grid-cols-[0.75rem_minmax(0,1fr)_5.5rem_2rem] items-start gap-x-2'
+                  className='grid grid-cols-[0.75rem_minmax(0,1fr)_5.5rem_2rem] items-start gap-x-2'
                 >
                   <span
                     aria-hidden='true'
@@ -261,7 +261,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                             type='number'
                             inputMode='numeric'
                             min={2}
-                            className='font-mono'
+                            className='tabular-nums'
                             {...field}
                           />
                         </FormControl>
@@ -285,7 +285,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
             </ul>
 
             {pasting && (
-              <div className='mt-4 animate-fade-up rounded-md border border-border bg-background p-3'>
+              <div className='mt-4 rounded-md border border-border bg-background p-3'>
                 <label
                   htmlFor='paste-list'
                   className='text-xs font-medium text-muted-foreground'
@@ -299,7 +299,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                   onChange={(event) => setPasted(event.target.value)}
                   placeholder={'Sales 120\nHR, 30\nWAN_Link 2'}
                   spellCheck={false}
-                  className='mt-2 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+                  className='mt-2 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 tabular-nums text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
                 />
                 <p className='mt-1.5 text-xs text-muted-foreground'>
                   {preview.subnets.length} subnet

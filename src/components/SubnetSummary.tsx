@@ -26,7 +26,7 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
 }) => (
   <section aria-labelledby='subnets-table-heading' className='card min-w-0'>
     <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5'>
-      <h2 id='subnets-table-heading' className='eyebrow'>
+      <h2 id='subnets-table-heading' className='text-sm font-semibold'>
         Subnets{' '}
         <span className='text-foreground'>{plan.allocations.length}</span>
       </h2>
@@ -45,7 +45,6 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
       <TableBody>
         {plan.allocations.map((item) => {
           const { network } = item
-          const usage = item.size / network.hostCount
 
           return (
             <TableRow
@@ -69,25 +68,16 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
                   className='flex items-center gap-2.5'
                   title={`${formatNumber(network.hostCount - item.size)} unused`}
                 >
-                  <span className='font-mono'>
+                  <span className='tabular-nums'>
                     {formatNumber(item.size)}
                     <span className='text-muted-foreground'>
                       {' '}
                       / {formatNumber(network.hostCount)}
                     </span>
                   </span>
-                  <span className='h-1 w-12 overflow-hidden rounded-full bg-muted'>
-                    <span
-                      className='block h-full rounded-full'
-                      style={{
-                        width: `${usage * 100}%`,
-                        backgroundColor: subnetColor(item.index),
-                      }}
-                    />
-                  </span>
                 </div>
               </TableCell>
-              <TableCell className='font-mono'>
+              <TableCell className='tabular-nums'>
                 <span className='block'>
                   {network.networkAddress.toString()}
                   <span className='text-accent'>/{network.mask}</span>
@@ -96,12 +86,12 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
                   {network.subnetMask.toString()}
                 </span>
               </TableCell>
-              <TableCell className='font-mono'>
+              <TableCell className='tabular-nums'>
                 {network.firstHost.toString()}
                 <span className='px-1.5 text-muted-foreground'>–</span>
                 {network.lastHost.toString()}
               </TableCell>
-              <TableCell className='pr-4 font-mono sm:pr-5'>
+              <TableCell className='pr-4 tabular-nums sm:pr-5'>
                 <span className='block'>
                   {network.broadcastAddress.toString()}
                 </span>

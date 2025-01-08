@@ -7,7 +7,6 @@ import AddressMap from './components/AddressMap'
 import FreeBlocks from './components/FreeBlocks'
 import PlanError from './components/PlanError'
 import PlanActions from './components/PlanActions'
-import ThemeToggle from './components/ThemeToggle'
 import { NetworkFormData } from './validation/networkFormSchema'
 import Network from './models/Network'
 import IPAddress from './models/IPAddress'
@@ -107,9 +106,7 @@ function App() {
 
   return (
     <div className='flex min-h-screen flex-col'>
-      <Header>
-        <ThemeToggle />
-      </Header>
+      <Header />
 
       <main className='mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)] lg:px-8 lg:py-8'>
         <aside className='lg:sticky lg:top-20 print:hidden'>
@@ -129,10 +126,7 @@ function App() {
         <section
           aria-label='Results'
           aria-live='polite'
-          className={cn(
-            'flex min-w-0 flex-col gap-4 transition-opacity duration-200',
-            stale && 'opacity-50',
-          )}
+          className={cn('flex min-w-0 flex-col gap-4', stale && 'opacity-50')}
         >
           {result.error && (
             <PlanError
@@ -152,7 +146,7 @@ function App() {
                   <p>
                     <span className='font-medium text-warn'>Overflow on.</span>{' '}
                     Some subnets extend past{' '}
-                    <span className='font-mono'>
+                    <span className='tabular-nums'>
                       {result.plan.network.broadcastAddress.toString()}
                     </span>{' '}
                     into the next network.
@@ -186,23 +180,6 @@ function App() {
           )}
         </section>
       </main>
-
-      <footer className='border-t border-border print:hidden'>
-        <div className='mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8'>
-          <p>Calculations run locally in your browser.</p>
-          <p>
-            Made by{' '}
-            <a
-              href='https://github.com/isyll'
-              target='_blank'
-              rel='noreferrer'
-              className='text-foreground underline-offset-4 hover:underline'
-            >
-              Ibrahima Sylla
-            </a>
-          </p>
-        </div>
-      </footer>
     </div>
   )
 }

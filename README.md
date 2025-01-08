@@ -18,7 +18,6 @@ largest to the smallest and shows the result as you type.
 - Paste a list of subnets (`Sales 120`, one per line) instead of typing them
 - Copy the table for a spreadsheet, download it as CSV, or print it
 - Shareable links: the current plan is kept in the URL
-- Light and dark themes
 - Paste `10.0.0.0/16` in the address field to fill the prefix too
 
 Everything runs in the browser. Nothing is sent anywhere.
