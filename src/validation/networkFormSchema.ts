@@ -8,7 +8,7 @@ const networkFormSchema = z.object({
   mask: cidrSchema,
   subnets: z
     .array(subnetSchema)
-    .min(1, { message: 'Add at least one subnet.' })
+    .min(1, { message: 'Ajoutez au moins un sous-réseau.' })
     .superRefine((subnets, ctx) => {
       const seen = new Map<string, number>()
       subnets.forEach((subnet, index) => {
@@ -16,7 +16,7 @@ const networkFormSchema = z.object({
         if (seen.has(key)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: 'Subnet names must be unique',
+            message: 'Chaque nom doit être unique',
             path: [index, 'name'],
           })
         }

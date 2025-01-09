@@ -121,7 +121,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
             className='border-b border-border p-4 sm:p-5'
           >
             <h2 id='network-heading' className='mb-3 text-sm font-semibold'>
-              Network
+              Réseau
             </h2>
             <div className='flex items-start gap-2'>
               <FormField
@@ -129,7 +129,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 control={form.control}
                 render={({ field }) => (
                   <FormItem className='flex-1 space-y-1.5'>
-                    <FormLabel>Address</FormLabel>
+                    <FormLabel>Adresse</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -164,7 +164,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 name='mask'
                 render={({ field }) => (
                   <FormItem className='w-20 space-y-1.5'>
-                    <FormLabel>Prefix</FormLabel>
+                    <FormLabel>Préfixe</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -184,11 +184,11 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
               <div className='mt-3 space-y-1 tabular-nums text-xs text-muted-foreground'>
                 <p>
                   {parent.subnetMask.toString()} ·{' '}
-                  {formatNumber(parent.hostCount)} usable hosts
+                  {formatNumber(parent.hostCount)} hôtes utilisables
                 </p>
                 {parent.hasHostBitsSet && (
                   <p className='text-warn'>
-                    Host bits ignored, using {parent.toString()}
+                    Bits d’hôte ignorés, réseau utilisé : {parent.toString()}
                   </p>
                 )}
               </div>
@@ -198,7 +198,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
           <section aria-labelledby='subnets-heading' className='p-4 sm:p-5'>
             <div className='mb-3 flex items-center justify-between'>
               <h2 id='subnets-heading' className='text-sm font-semibold'>
-                Subnets{' '}
+                Sous-réseaux{' '}
                 <span className='text-foreground'>
                   {subnetsArray.fields.length}
                 </span>
@@ -211,14 +211,14 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 disabled={subnetsArray.fields.length >= maxSubnets}
               >
                 <Plus />
-                Add subnet
+                Ajouter
               </Button>
             </div>
 
             <div className='grid grid-cols-[0.75rem_minmax(0,1fr)_5.5rem_2rem] items-center gap-x-2 pb-1.5 text-xs font-medium text-muted-foreground'>
               <span />
-              <span>Name</span>
-              <span>Hosts</span>
+              <span>Nom</span>
+              <span>Hôtes</span>
               <span />
             </div>
 
@@ -239,7 +239,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                     render={({ field }) => (
                       <FormItem className='space-y-1'>
                         <FormLabel className='sr-only'>
-                          Subnet {index + 1} name
+                          Nom du sous-réseau {index + 1}
                         </FormLabel>
                         <FormControl>
                           <Input type='text' autoComplete='off' {...field} />
@@ -254,7 +254,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                     render={({ field }) => (
                       <FormItem className='space-y-1'>
                         <FormLabel className='sr-only'>
-                          Subnet {index + 1} hosts
+                          Hôtes du sous-réseau {index + 1}
                         </FormLabel>
                         <FormControl>
                           <Input
@@ -274,7 +274,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                     variant='ghost'
                     size='icon'
                     className='size-9 hover:text-danger'
-                    aria-label={`Remove subnet ${index + 1}`}
+                    aria-label={`Supprimer le sous-réseau ${index + 1}`}
                     disabled={subnetsArray.fields.length === 1}
                     onClick={() => subnetsArray.remove(index)}
                   >
@@ -290,22 +290,22 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                   htmlFor='paste-list'
                   className='text-xs font-medium text-muted-foreground'
                 >
-                  One subnet per line: name and hosts
+                  Un sous-réseau par ligne : nom et nombre d’hôtes
                 </label>
                 <textarea
                   id='paste-list'
                   rows={5}
                   value={pasted}
                   onChange={(event) => setPasted(event.target.value)}
-                  placeholder={'Sales 120\nHR, 30\nWAN_Link 2'}
+                  placeholder={'Ventes 120\nRH, 30\nLien_WAN 2'}
                   spellCheck={false}
                   className='mt-2 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 tabular-nums text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
                 />
                 <p className='mt-1.5 text-xs text-muted-foreground'>
-                  {preview.subnets.length} subnet
-                  {preview.subnets.length === 1 ? '' : 's'} found
+                  {preview.subnets.length} sous-réseau
+                  {preview.subnets.length < 2 ? ' trouvé' : 'x trouvés'}
                   {preview.invalid > 0 &&
-                    `, ${preview.invalid} line${preview.invalid === 1 ? '' : 's'} ignored`}
+                    `, ${preview.invalid} ligne${preview.invalid < 2 ? ' ignorée' : 's ignorées'}`}
                 </p>
                 <div className='mt-3 flex items-center justify-end gap-2'>
                   <Button
@@ -314,7 +314,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                     size='sm'
                     onClick={() => setPasting(false)}
                   >
-                    Cancel
+                    Annuler
                   </Button>
                   <Button
                     type='button'
@@ -322,7 +322,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                     disabled={preview.subnets.length === 0}
                     onClick={applyPasted}
                   >
-                    Replace subnets
+                    Remplacer
                   </Button>
                 </div>
               </div>
@@ -337,7 +337,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 onClick={() => setPasting((open) => !open)}
               >
                 <ClipboardList />
-                Paste list
+                Coller une liste
               </Button>
               <Button
                 type='button'
@@ -345,7 +345,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 size='sm'
                 onClick={() => form.reset(example)}
               >
-                Load example
+                Exemple
               </Button>
               <Button
                 type='button'
@@ -355,7 +355,7 @@ const NetworkForm = forwardRef<NetworkFormHandle, NetworkFormProps>(
                 onClick={() => form.reset(resetValues)}
               >
                 <RotateCcw />
-                Reset
+                Réinitialiser
               </Button>
             </div>
           </section>

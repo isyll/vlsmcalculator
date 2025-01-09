@@ -22,17 +22,17 @@ const PlanActions: FC<PlanActionsProps> = ({ plan }) => {
         type='button'
         variant='ghost'
         size='sm'
-        title='Copy the table, ready to paste into a spreadsheet'
+        title='Copier le tableau pour le coller dans un tableur'
         onClick={() => copy('table', toTsv(planToRows(plan)))}
       >
         {copied === 'table' ? <Check className='text-accent' /> : <Table2 />}
-        {copied === 'table' ? 'Copied' : 'Copy'}
+        {copied === 'table' ? 'Copié' : 'Copier'}
       </Button>
       <Button
         type='button'
         variant='ghost'
         size='sm'
-        title='Download as CSV'
+        title='Télécharger en CSV'
         onClick={() =>
           downloadFile(
             exportFilename(plan),
@@ -48,21 +48,21 @@ const PlanActions: FC<PlanActionsProps> = ({ plan }) => {
         type='button'
         variant='ghost'
         size='sm'
-        title='Copy a link to this plan'
+        title='Copier le lien de ce plan'
         onClick={() => copy('link', window.location.href)}
       >
         {copied === 'link' ? <Check className='text-accent' /> : <Link2 />}
-        {copied === 'link' ? 'Copied' : 'Link'}
+        {copied === 'link' ? 'Copié' : 'Lien'}
       </Button>
       <Button
         type='button'
         variant='ghost'
         size='sm'
-        title='Print or save as PDF'
+        title='Imprimer ou enregistrer en PDF'
         onClick={() => window.print()}
       >
         <Printer />
-        Print
+        Imprimer
       </Button>
     </div>
   )

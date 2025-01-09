@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
 const subnetSchema = z.object({
-  name: z.string().trim().min(1, { message: "The subnet's name is required." }),
+  name: z.string().trim().min(1, { message: 'Le nom est obligatoire.' }),
   size: z.coerce
-    .number({ message: 'This field must be a number' })
-    .int({ message: 'Hosts must be a whole number.' })
-    .min(2, { message: 'Subnets must have at least 2 hosts.' })
-    .max(2 ** 31, { message: 'Too many hosts.' }),
+    .number({ message: 'Entrez un nombre' })
+    .int({ message: 'Entrez un nombre entier.' })
+    .min(2, { message: 'Au moins 2 hôtes.' })
+    .max(2 ** 31, { message: 'Trop d’hôtes.' }),
 })
 
 export type Subnet = z.infer<typeof subnetSchema>

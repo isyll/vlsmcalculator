@@ -32,27 +32,27 @@ const PlanOverview: FC<PlanOverviewProps> = ({ plan }) => {
   return (
     <div className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
       <Stat
-        label='Network'
+        label='Réseau'
         value={network.toString()}
-        detail={`${network.subnetMask} · ${formatNumber(network.hostCount)} hosts`}
+        detail={`${network.subnetMask} · ${formatNumber(network.hostCount)} hôtes`}
       />
       <Stat
-        label='Hosts requested'
+        label='Hôtes demandés'
         value={formatNumber(requested)}
-        detail={`${allocations.length} subnet${allocations.length > 1 ? 's' : ''} · ${formatNumber(usable)} usable · ${formatPercent(requested / usable)} efficiency`}
+        detail={`${allocations.length} sous-réseau${allocations.length > 1 ? 'x' : ''} · ${formatNumber(usable)} utilisables · ${formatPercent(requested / usable)} d’utilisation`}
       />
       <Stat
-        label='Space allocated'
+        label='Espace attribué'
         value={`${formatNumber(allocated)} / ${formatNumber(network.size)}`}
-        detail={`${formatPercent(allocated / network.size)} of the network`}
+        detail={`${formatPercent(allocated / network.size)} du réseau`}
       />
       <Stat
-        label='Free'
+        label='Libre'
         value={formatNumber(freeAddresses)}
         detail={
           free.length > 0
-            ? `Next available: ${free[0].networkAddress}`
-            : 'No space left'
+            ? `Prochaine adresse libre : ${free[0].networkAddress}`
+            : 'Plus d’espace libre'
         }
       />
     </div>

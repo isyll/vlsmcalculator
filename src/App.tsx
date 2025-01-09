@@ -30,12 +30,12 @@ const example: NetworkFormData = {
   address: '172.16.0.0',
   mask: 22,
   subnets: [
-    { name: 'Staff', size: 250 },
-    { name: 'Students', size: 120 },
-    { name: 'Guest_WiFi', size: 60 },
-    { name: 'Servers', size: 28 },
-    { name: 'Management', size: 12 },
-    { name: 'WAN_Link', size: 2 },
+    { name: 'Personnel', size: 250 },
+    { name: 'Etudiants', size: 120 },
+    { name: 'Wifi_Invites', size: 60 },
+    { name: 'Serveurs', size: 28 },
+    { name: 'Administration', size: 12 },
+    { name: 'Lien_WAN', size: 2 },
   ],
 }
 
@@ -118,13 +118,13 @@ function App() {
             onChange={onChange}
           />
           <p className='mt-3 px-1 text-xs text-muted-foreground'>
-            Subnets are allocated from the largest to the smallest, each on its
-            own block boundary. Results update as you type.
+            Les sous-réseaux sont attribués du plus grand au plus petit. Les
+            résultats se mettent à jour pendant la saisie.
           </p>
         </aside>
 
         <section
-          aria-label='Results'
+          aria-label='Résultats'
           aria-live='polite'
           className={cn('flex min-w-0 flex-col gap-4', stale && 'opacity-50')}
         >
@@ -144,12 +144,14 @@ function App() {
               {result.plan.overflow && (
                 <div className='card flex flex-wrap items-center justify-between gap-3 border-warn/40 px-4 py-3 text-sm'>
                   <p>
-                    <span className='font-medium text-warn'>Overflow on.</span>{' '}
-                    Some subnets extend past{' '}
+                    <span className='font-medium text-warn'>
+                      Débordement activé.
+                    </span>{' '}
+                    Certains sous-réseaux dépassent{' '}
                     <span className='tabular-nums'>
                       {result.plan.network.broadcastAddress.toString()}
                     </span>{' '}
-                    into the next network.
+                    et empiètent sur le réseau suivant.
                   </p>
                   <Button
                     type='button'
@@ -157,7 +159,7 @@ function App() {
                     size='sm'
                     onClick={() => setAllowOverflow(false)}
                   >
-                    Turn off
+                    Désactiver
                   </Button>
                 </div>
               )}

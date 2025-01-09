@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const msg = 'Invalid CIDR notation, must be between /0 and /32'
+const msg = 'Préfixe invalide, entre /0 et /32'
 
 const cidrSchema = z.coerce
   .number({ message: msg })

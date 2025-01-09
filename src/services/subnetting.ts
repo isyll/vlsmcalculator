@@ -57,13 +57,13 @@ export function planVLSM(
   options: divideNetworkWithVLSMOptions = { canUseNextNetwork: false },
 ): VLSMPlan {
   if (subnets.length === 0) {
-    throw new DividingError(ErrorType.NoSubnetsProvided, 'No subnets provided.')
+    throw new DividingError(ErrorType.NoSubnetsProvided, 'Aucun sous-réseau.')
   }
 
   if (!subnets.every((subnet) => subnet.size >= 2)) {
     throw new DividingError(
       ErrorType.SubnetsMustHaveAtLeast2Hosts,
-      'Subnets must have at least 2 hosts.',
+      'Chaque sous-réseau doit avoir au moins 2 hôtes.',
     )
   }
 
@@ -79,7 +79,7 @@ export function planVLSM(
     if (hosts > network.hostCount) {
       throw new DividingError(
         ErrorType.NotEnoughIPs,
-        `${hosts} hosts requested, but ${network.toString()} only has ${network.hostCount} usable addresses.`,
+        `${hosts} hôtes demandés, mais ${network.toString()} n’a que ${network.hostCount} adresses utilisables.`,
         required,
       )
     }
@@ -87,7 +87,7 @@ export function planVLSM(
     if (required > network.size) {
       throw new DividingError(
         ErrorType.SubnetSizeIsTooLarge,
-        `Rounded up to valid block sizes, these subnets need ${required} addresses; ${network.toString()} has ${network.size}.`,
+        `Ces sous-réseaux demandent ${required} adresses une fois arrondis aux tailles de bloc, mais ${network.toString()} n’en a que ${network.size}.`,
         required,
       )
     }
@@ -96,7 +96,7 @@ export function planVLSM(
   if (start + required > ADDRESS_SPACE) {
     throw new DividingError(
       ErrorType.AddressSpaceExhausted,
-      'The subnets go beyond 255.255.255.255.',
+      'Les sous-réseaux dépassent 255.255.255.255.',
       required,
     )
   }

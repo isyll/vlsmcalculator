@@ -39,7 +39,7 @@ const PlanError: FC<PlanErrorProps> = ({
         <TriangleAlert className='mt-0.5 size-5 shrink-0 text-warn' />
         <div className='min-w-0'>
           <h2 className='font-semibold'>
-            These subnets do not fit in {network.toString()}
+            Ces sous-réseaux ne tiennent pas dans {network.toString()}
           </h2>
           <p className='mt-1 text-sm text-muted-foreground'>{error.message}</p>
           {fits && (
@@ -54,11 +54,11 @@ const PlanError: FC<PlanErrorProps> = ({
                     )
                   }
                 >
-                  Use {suggestion.toString()}
+                  Utiliser {suggestion.toString()}
                 </Button>
               )}
               <Button type='button' variant='outline' onClick={onAllowOverflow}>
-                Allow overflow into the next network
+                Déborder sur le réseau suivant
               </Button>
             </div>
           )}

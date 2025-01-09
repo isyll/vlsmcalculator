@@ -1,17 +1,17 @@
 import { VLSMPlan } from './subnetting'
 
 const header = [
-  'Name',
-  'Hosts needed',
-  'Hosts available',
-  'Unused hosts',
-  'Network',
-  'Prefix',
-  'Mask',
-  'First host',
-  'Last host',
-  'Broadcast',
-  'Wildcard',
+  'Nom',
+  'Hôtes demandés',
+  'Hôtes disponibles',
+  'Hôtes non utilisés',
+  'Réseau',
+  'Préfixe',
+  'Masque',
+  'Premier hôte',
+  'Dernier hôte',
+  'Diffusion',
+  'Masque inverse',
 ]
 
 export function planToRows(plan: VLSMPlan): string[][] {

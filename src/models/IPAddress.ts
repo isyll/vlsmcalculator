@@ -1,7 +1,7 @@
 export default class IPAddress {
   constructor(private readonly address: string) {
     if (!IPAddress.isValidIP(address)) {
-      throw new Error('Invalid IP address')
+      throw new Error('Adresse IP invalide')
     }
   }
 

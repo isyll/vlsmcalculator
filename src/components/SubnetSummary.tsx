@@ -27,7 +27,7 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
   <section aria-labelledby='subnets-table-heading' className='card min-w-0'>
     <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5'>
       <h2 id='subnets-table-heading' className='text-sm font-semibold'>
-        Subnets{' '}
+        Sous-réseaux{' '}
         <span className='text-foreground'>{plan.allocations.length}</span>
       </h2>
       {actions}
@@ -35,11 +35,13 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
     <Table>
       <TableHeader>
         <TableRow className='hover:bg-transparent'>
-          <TableHead className='pl-4 sm:pl-5'>Subnet</TableHead>
-          <TableHead>Hosts</TableHead>
-          <TableHead>Network · mask</TableHead>
-          <TableHead>Usable range</TableHead>
-          <TableHead className='pr-4 sm:pr-5'>Broadcast · wildcard</TableHead>
+          <TableHead className='pl-4 sm:pl-5'>Sous-réseau</TableHead>
+          <TableHead>Hôtes</TableHead>
+          <TableHead>Réseau · masque</TableHead>
+          <TableHead>Plage utilisable</TableHead>
+          <TableHead className='pr-4 sm:pr-5'>
+            Diffusion · masque inverse
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -66,7 +68,7 @@ const SubnetSummary: FC<SubnetSummaryProps> = ({
               <TableCell>
                 <div
                   className='flex items-center gap-2.5'
-                  title={`${formatNumber(network.hostCount - item.size)} unused`}
+                  title={`${formatNumber(network.hostCount - item.size)} non utilisés`}
                 >
                   <span className='tabular-nums'>
                     {formatNumber(item.size)}

@@ -29,13 +29,13 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
       start: item.network.networkAddress.toInteger(),
       size: item.network.size,
       index: item.index,
-      label: `${item.name} · ${item.network.toString()} · ${formatNumber(item.network.hostCount)} hosts`,
+      label: `${item.name} · ${item.network.toString()} · ${formatNumber(item.network.hostCount)} hôtes`,
     })),
     ...plan.free.map((block) => ({
       kind: 'free' as const,
       start: block.networkAddress.toInteger(),
       size: block.size,
-      label: `Free · ${block.toString()}`,
+      label: `Libre · ${block.toString()}`,
     })),
   ].sort((a, b) => a.start - b.start)
 
@@ -50,10 +50,10 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
     <section aria-labelledby='map-heading' className='card p-4 sm:p-5'>
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <h2 id='map-heading' className='text-sm font-semibold'>
-          Address map
+          Plan d’adressage
         </h2>
         <p className='tabular-nums text-xs text-muted-foreground'>
-          {formatNumber(span)} addresses
+          {formatNumber(span)} adresses
         </p>
       </div>
 
@@ -150,7 +150,7 @@ const AddressMap: FC<AddressMapProps> = ({ plan, active, onActiveChange }) => {
               aria-hidden='true'
               className='free-stripes size-2.5 rounded-sm border border-border'
             />
-            Free
+            Libre
           </li>
         )}
       </ul>
